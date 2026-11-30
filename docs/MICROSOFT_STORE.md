@@ -10,6 +10,9 @@ unsigned installers do (CODE_SIGNING.md).
   publisher `CN=83AA0FC0-032F-4377-A730-A1EA43146C8F`, as Partner Center reserved them
   (Product management > Product identity). The Store refuses a package whose values differ.
 - `packaging/msix/Assets/` - the logos, made from `src-tauri/icons/icon.png`.
+- `store-logos/` - the images for the Store listing, uploaded by hand in Partner Center (Store
+  listings > Store logos): box art at 2160x2160 and 1080x1080 and a 300x300 tile icon, rendered
+  from `box-art.svg`. They are not in the package.
 - `packaging/msix/pack.ps1` - copies the built exe and the assets into a layout folder, fills in
   the version and packs it with the Windows SDK's makeappx. The version gets a fourth part, 0:
   1.6.3 is 1.6.3.0, which is what the Store requires.
