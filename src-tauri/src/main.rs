@@ -6095,8 +6095,9 @@ const DEFAULT_MYSQL_DOWNLOAD_TEMPLATE: &str = "https://cdn.mysql.com/Downloads/M
 const MYSQL_ARCHIVE_TEMPLATE: &str = "https://downloads.mysql.com/archives/get/p/23/file/{file_name}";
 
 // The ZIP archive named on MySQL's download page, its version, and the MD5 printed after it.
+// A version can have a fourth part: MySQL put out 8.4.13.1 (November 2026) as the 8.4 download.
 fn parse_mysql_download_page(html: &str) -> Option<(String, String, Option<String>)> {
-    let c = regex::Regex::new(r"\((mysql-(\d+\.\d+\.\d+)-winx64\.zip)\)").unwrap().captures(html)?;
+    let c = regex::Regex::new(r"\((mysql-(\d+\.\d+\.\d+(?:\.\d+)?)-winx64\.zip)\)").unwrap().captures(html)?;
     let rest = &html[c.get(0)?.end()..];
     let window = &rest[..rest.char_indices().nth(2000).map(|x| x.0).unwrap_or(rest.len())];
     let md5 = regex::Regex::new(r#"class="md5">\s*([0-9a-fA-F]{32})\s*<"#).unwrap()
@@ -7127,6 +7128,11 @@ mod tests {
         assert!(parse_mysql_download_page("<html>nothing here</html>").is_none());
         let (_, _, none) = parse_mysql_download_page("(mysql-9.1.0-winx64.zip) no checksum").unwrap();
         assert!(none.is_none(), "no checksum on the page must not produce one");
+        // As the page named it in November 2026: a fourth part, and a debug-test zip after it.
+        let page = MYSQL_PAGE.replace("8.4.11", "8.4.13.1");
+        let (file, ver, md5) = parse_mysql_download_page(&page).unwrap();
+        assert_eq!((file.as_str(), ver.as_str()), ("mysql-8.4.13.1-winx64.zip", "8.4.13.1"));
+        assert_eq!(md5.as_deref(), Some("2e833921898a9a030ea6bfe81bd811bc"));
     }
 
     // One patch release's file list, shaped like the real https://downloads.mariadb.org/rest-api/
